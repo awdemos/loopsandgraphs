@@ -5,6 +5,11 @@ description: Use when planning or executing non-trivial agent work, multi-file c
 
 # Agent Control Guide: Loops, Graphs, and Formal Obligations
 
+> This root file is the adoptable guide artifact for dropping the framework into
+> a project. The canonical Hermes-installable skill, with version and upstream
+> metadata, lives at [`skills/loops-and-graphs/SKILL.md`](skills/loops-and-graphs/SKILL.md)
+> (`hermes skills install awdemos/loopsandgraphs/skills/loops-and-graphs`).
+
 ## HARD TRIGGER
 
 Invoke this skill automatically when the current task meets any of:
