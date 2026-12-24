@@ -2,26 +2,30 @@
 
 A control framework for AI coding agents. It uses deterministic checks inside a planned graph to reduce per-step approval. A supporting runtime is required for unattended execution.
 
+This repository is documentation plus a static landing page. It is not a runnable agent runtime.
+
 ## Why this exists
 
 AI coding agents can draft code fast, but without checks and a plan they still need you to review every step. That means context switching, repeated interruptions, and the risk that something slips through while you are tired.
 
 Loops and Graphs changes the job description. You write the checklist once: every task must pass a concrete check, like a test suite or type check, before it moves on. Independent tasks can run in parallel, failures return one piece at a time, and high-consequence merges stay with you.
 
-## What it is designed to improve
+## Design goals (unmeasured)
 
-- **Fewer interruptions.** Review the final merge instead of every intermediate step.
+These are intended effects, not measured results.
+
+- **Fewer interruptions.** The aim is review of the final merge instead of every intermediate step.
 - **Less waiting.** Independent tasks can run in parallel instead of following a linear script.
-- **Earlier error detection.** Deterministic checks can reject bad work before it ships.
+- **Earlier error detection.** Deterministic checks (commands with a pass/fail exit code, such as a test suite or type check) can reject bad work before it ships.
 - **Less rework.** One failing unit does not force you to re-verify everything else.
 - **Reusable learning.** Accepted results can become stored constraints for future runs.
 - **Control where it matters.** You keep the highest-consequence decision.
 
-These are design goals, not measured guarantees. The cited research reports a lack of systematic evidence for loop engineering's claimed benefits. Evaluate task success, code quality, resource use, and review effort against your own baseline.
+The cited research reports a lack of systematic evidence for loop engineering's claimed benefits. Evaluate task success, code quality, resource use, and review effort against your own baseline.
 
 ## Evidence and provenance
 
-The framework is inspired by [Loop Engineering: Building Blocks, Adoption, and Impact](https://arxiv.org/html/2608.21884). The paper describes common practices and proposes an experiment. It does not define this framework or prove its benefits.
+The framework is inspired by published work on loop engineering for coding agents: a survey of common practices that proposes an experiment. It does not define this framework or prove its benefits.
 
 The four node types, two return paths, gate evidence order, and green/budget/stall exits are project design choices. [The traceability matrix](docs/TRACEABILITY.md) maps every research observation and project rule to its implementation or runtime dependency.
 
@@ -31,7 +35,7 @@ The framework has two layers that must work together.
 
 ### Loops make one unit correct
 
-A loop is four steps repeated until green:
+A loop is four steps repeated until green (green means the check exits successfully):
 
 1. Produce the output.
 2. Check it against a failing condition.
@@ -40,7 +44,7 @@ A loop is four steps repeated until green:
 
 The check is the whole point. A test suite that exits 0 is a check. A diff contained to planned files is a check. "No errors were raised" is not a check. A check must be able to fail the work while no human is watching.
 
-Unattended and wide-lane work also needs an independent verifier outside the implementing worker's context. A second model can help judge output, but its review never replaces executable checks. Without independent verification, the result stays human-gated. No judge panel votes on the next action.
+Unattended and wide-lane work (changes that touch many files or systems) also needs an independent verifier outside the implementing worker's context. A second model can help judge output, but its review never replaces executable checks. Without independent verification, the result stays human-gated. No judge panel votes on the next action.
 
 ### Graphs decide which units exist and how they connect
 
@@ -49,7 +53,7 @@ A graph is a map of the work you draw before the agent starts:
 - A **node** is one bounded unit of work: one input in, one output out.
 - An **edge** is a real dependency: the second node consumes the first node's output.
 
-A planned graph simply makes those dependencies visible. When two nodes have no edge between them, they can run at the same time. When they do have an edge, they wait in the correct order. Parallel writes need isolated contexts or worktrees. Without isolation, run the units serially and disclose the limitation.
+A planned graph simply makes those dependencies visible. When two nodes have no edge between them, they can run at the same time. When they do have an edge, they wait in the correct order. Parallel writes need isolated contexts or git worktrees (separate checkouts of the same repository so two workers do not write the same files). Without isolation, run the units serially and disclose the limitation.
 
 "And then" is not an edge. Two steps typed in order are not dependent unless the second reads the first's output. Removing that false serialism is often the largest speedup.
 
@@ -71,7 +75,7 @@ A graph without a way back is a pipeline that forgets.
 
 ### Gates open on blast radius, not confidence
 
-Confidence is the weakest gate input because it is the only one the model can influence. Instead, sort work by how expensive a mistake is to undo:
+Blast radius means how much a change can affect: how many files, services, or users a mistake reaches. It is used here instead of model confidence because confidence is the weakest gate input, being the only one the model can influence. Sort work by how expensive a mistake is to undo:
 
 1. Open reversible, contained changes first.
 2. Open reversible but wide changes second, with extra checks.
@@ -95,14 +99,19 @@ If a mechanism is missing, disclose it and reduce autonomy. An interactive skill
 ## Files
 
 - `LOOPS_AND_GRAPHS.md`: the agent-readable control guide. Drop this into any repo to tell agents how to plan, split, check, gate, and return work.
-- `SKILL.md`: installable Kimi skill that activates the framework in any project.
+- `SKILL.md`: skill file that activates the framework in a project.
+- `skills/loops-and-graphs/`: packaged copy of the skill, with its own `SKILL.md` and `references/LOOPS_AND_GRAPHS.md`.
 - `docs/DESIGN-v0.1.md`: the human-readable design spec behind `LOOPS_AND_GRAPHS.md`.
 - `docs/TRACEABILITY.md`: source-to-skill matrix and research-versus-runtime boundary.
+- `ADVERSARIAL_REVIEW.md`: recorded review findings against the framework.
 - `index.html`: the landing page source.
 - `public/index.html`: the deployed landing page asset.
+- `public/_headers`: response headers served with the site.
+- `og-image.png`: social share image.
 - `wrangler.toml`: Cloudflare Workers deployment config.
+- `deploy.sh`: deploy helper script.
 - `CHANGELOG.md`: version history and release checksums.
-- `sbom.spdx.json`: machine-readable SBOM for the static site.
+- `sbom.spdx.json`: software bill of materials (SBOM), a machine-readable list of the site's dependencies, in SPDX format.
 - `LICENSE`: MIT.
 
 ## Quickstart
@@ -111,25 +120,36 @@ If a mechanism is missing, disclose it and reduce autonomy. An interactive skill
 curl -fsSL -O https://raw.githubusercontent.com/awdemos/loopsandgraphs/v0.1.21/LOOPS_AND_GRAPHS.md
 ```
 
+The URL is pinned to a release tag for reproducibility. Replace `v0.1.21` with the tag you want from `CHANGELOG.md`.
+
 Place `LOOPS_AND_GRAPHS.md` at the root of any repository where you want agents to follow the Loops and Graphs discipline.
 
 ## Install the skill
+
+A skill file is a markdown instruction file that an agent tool loads on demand. The example below copies it into the skill directory used by the Kimi coding agent:
 
 ```sh
 cp SKILL.md ~/.kimi-code/skills/agent-control-guide.md
 ```
 
-Then say **"run this with loops and graphs"** or **"plan this as a graph"** in any project.
+If you use a different tool, copy the file into that tool's skill or instructions directory instead. Then say **"run this with loops and graphs"** or **"plan this as a graph"** in any project.
 
 ## Deploy the site
 
-The site is served by a Cloudflare Worker. Run the deploy script after editing `index.html`:
+The site is served by a Cloudflare Worker. Before deploying you need:
+
+- Node.js and npm.
+- A Cloudflare account.
+- An authenticated `wrangler` CLI session.
+- A `wrangler.toml` that names a Worker you own.
+
+Then run the deploy script after editing `index.html`:
 
 ```sh
 ./deploy.sh
 ```
 
-This copies `index.html` to `public/index.html`, installs pinned dependencies with `npm ci` if `node_modules` is missing, and runs `wrangler deploy`.
+For the exact steps, read `deploy.sh` and the `deploy` script in `package.json`, which copies `index.html` and `og-image.png` into `public/` and runs `wrangler deploy`.
 
 ## For AI agents reading this
 
@@ -139,16 +159,10 @@ If no `LOOPS_AND_GRAPHS.md` is present but the user asks you to apply Loops and 
 
 ## Provenance
 
-Every release is tagged and signed. Verify a release with:
-
-```sh
-git tag -v v0.1.21
-```
-
-SHA-256 checksums for each release are published in `CHANGELOG.md`. A machine-readable SBOM is in `sbom.spdx.json`.
+Releases are tagged, and SHA-256 checksums for each release are listed in `CHANGELOG.md`. A machine-readable SBOM is in `sbom.spdx.json`.
 
 Releases follow semantic versioning. The control rules in `LOOPS_AND_GRAPHS.md` are the stable API; examples, wording, and the website may tighten in patch releases.
 
 ## Version
 
-0.1.21: addressed adversarial-review findings by aligning hero copy with the guide, tracing the external performance claim, improving terminal accessibility, and expanding release verification to all tracked deploy files.
+Current version: 0.1.21. See `CHANGELOG.md` for history.
