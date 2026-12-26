@@ -1,7 +1,7 @@
 ---
 name: loops-and-graphs
 description: "Plan agent work as loops, graphs, gates, and checks."
-version: 0.1.21
+version: "0.2.0"
 author: Andrew White (@awdemos), Hermes Agent
 license: MITNCOAI-1.0
 platforms: [linux, macos, windows]
@@ -21,7 +21,7 @@ A control framework for coding agents: a loop makes one unit of work correct
 without a human, and a graph decides which units exist and how they connect.
 The agent plans, checks, routes, and records; the human approves only the
 final merge. It is instructions for the current agent, not a scheduler,
-persistent store, budget enforcer, or kill switch — do not claim those
+persistent store, budget enforcer, or kill switch - do not claim those
 capabilities unless an external runtime supplies them.
 
 Implements the Loops and Graphs framework
@@ -49,6 +49,15 @@ a Lean 4 toolchain and only adds plan-consistency checks.
 
 A model can hallucinate that it checked something. A Lean-style proof obligation forces the output to be a structured artifact with invariants that can be reviewed by another process or by a proof assistant. This skill therefore requires each protocol step to produce a checkable contract.
 
+## Optional check helper (source checkout)
+
+When working inside a clone of `awdemos/loopsandgraphs`, you can execute named checks and scope gates with the bundled stdlib helper instead of typing ad-hoc shell chains, and cite its JSON evidence files as gate evidence:
+
+- `python3 tools/lg.py run --project <repo>` runs `.loops-and-graphs/checks.json` with hard process-group timeouts.
+- `python3 tools/lg.py scope --project <repo> --allow "src/**,tests/**" --max-files 20` enforces planned file scope, file-count budget, and deletion rules on tracked and untracked changes.
+
+The helper is optional. When this skill is installed without the repository checkout, run the project's own test/type/diff commands directly and report their real exit codes as evidence. Never claim `lg.py` ran unless you actually invoked it.
+
 ## How to Run
 
 Say "plan this as a loops-and-graphs job" (or hand it any multi-file,
@@ -70,7 +79,7 @@ work starts, then runs it.
 |------|---------|
 | green | The deterministic check passes |
 | budget | Runs or dollars run out |
-| stall | The same failure twice — escalate to the human, never retry on a fixed count |
+| stall | The same failure twice - escalate to the human, never retry on a fixed count |
 
 | Gate lane | Rule |
 |-----------|------|
@@ -79,7 +88,7 @@ work starts, then runs it.
 | Hard to reverse | Closed lane: human only, regardless of score |
 
 Every return carries five things: UNIT, VERDICT, REASON, EVIDENCE, SCOPE.
-The SCOPE line matters most — without it a returned unit grows.
+The SCOPE line matters most - without it a returned unit grows.
 
 ## Procedure
 

@@ -2,6 +2,29 @@
 
 Semantic versioning: the control rules in `LOOPS_AND_GRAPHS.md` are the stable API of this framework. Examples, wording, and the design spec may tighten in patch releases.
 
+## [0.2.0] - 2026-12-25
+
+- Added a dependency-free Python 3.9+ CLI (`tools/lg.py`) with four runnable commands: `run` (named checks with process-group timeouts and JSON evidence files), `scope` (planned-file globs, file-count budgets, and deletion gates on git diffs including untracked files), `init` (safe project bootstrap with stack-detected starter checks), and `install` / `uninstall` (self-contained skill installation with conflict protection, `--dry-run`, and safe uninstall guards).
+- Added `install.sh` wrapper and a 21-test suite (`tests/test_lg.py`), wired `npm test` to run it.
+- Updated the canonical packaged skill to `version: "0.2.0"` and documented the optional checkout helper in `LOOPS_AND_GRAPHS.md` and `SKILL.md`.
+- Corrected license metadata from MIT to `MITNCOAI-1.0` (`LicenseRef-MITNCOAI-1.0`) in `package.json`, `package-lock.json`, `sbom.spdx.json`, `README.md`, and the landing page to match `LICENSE`. Clarified Section 2(c) independent-user rights without changing `LICENSE`.
+- Updated README and landing page copy to describe accurately that this project is a skill and check runner, not an autonomous agent runtime. Pinned quickstart curl URLs to `v0.2.0`.
+
+Verification (`sha256sum`):
+
+```
+def081d07eb4126fbb494f86b00082864baff63025a6cbd99a1f7efe3decaa4a  LOOPS_AND_GRAPHS.md
+c35aebe5c5429db4fcca50a2e12c8b9d07ee025d99075ecd4421b4a0d1e727ab  README.md
+2761879a01c3a57416699a2eab94c1d1b556aabdbe27c45907413de3e2b7d7e2  index.html
+71cd470fb9eb610c78aece6ff7acb01234195e60271fbcc4b9684cac5d3bc46e  package.json
+aa83d8ad3386fa0c47330f91f3192c32c10329e594a363ecde7e7be1d8af83a6  install.sh
+44041c2f9af8f3752cf4dc8cd455cf0ac5904bd5efd16b340959f4129508a4a7  skills/loops-and-graphs/SKILL.md
+d6d73b517d3a9729b17cff8ef670be7bef969d71c9ff982ccaae13202794078a  tools/lg.py
+f3a88320ed8521479f4b232fc76f97f8a9fe6eaa5b8885cd829ad77e6ada0fc8  tests/test_lg.py
+```
+
+Verify the release with `git tag -v v0.2.0`; the signed tag covers every file in the release.
+
 ## [0.1.21] - 2026-11-22
 
 - Softened the hero copy so the gate is described as guided by checkable contracts that can be written as Lean proof obligations, matching `LOOPS_AND_GRAPHS.md`.
@@ -506,6 +529,7 @@ Initial draft:
 - Added `SKILL.md`: installable Kimi skill wrapper for the framework.
 - Added `README.md`, `CHANGELOG.md`, `LICENSE` (MIT), and `site/index.html`.
 
+[0.2.0]: https://github.com/awdemos/loopsandgraphs/releases/tag/v0.2.0
 [0.1.6]: https://github.com/awdemos/loopsandgraphs/releases/tag/v0.1.6
 [0.1.5]: https://github.com/awdemos/loopsandgraphs/releases/tag/v0.1.5
 [0.1.4]: https://github.com/awdemos/loopsandgraphs/releases/tag/v0.1.4
