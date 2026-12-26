@@ -196,6 +196,15 @@ If you cannot answer question 1, stop and write the check first.
 - A verdict that does not change what runs next is a report.
 - Any failure you do not turn into a permanent constraint, you will meet again.
 
+## Optional executable helper (source checkout)
+
+If you also cloned this repository, a dependency-free Python 3.9+ helper is included at `tools/lg.py`:
+
+- `python3 tools/lg.py run --project .`: runs the checks named in `.loops-and-graphs/checks.json` with per-command wall-clock timeouts that kill child process groups, then writes a JSON evidence record (exit codes, durations, timeout flags, truncated output tails, and git commit state) under `.loops-and-graphs/evidence/`. An empty check list or unknown `--only` name exits with code 2, never green.
+- `python3 tools/lg.py scope --project . --allow "src/**,tests/**" --max-files 20`: checks tracked and untracked changes against declared path globs, a maximum file count, and a deletion gate (deletions are forbidden unless `--allow-deletions` is passed). Writes a JSON evidence record unless `--no-record` is given.
+
+Exit codes are `0` for a green gate, `1` for a failed gate, and `2` for configuration, usage, or git errors. The helper enforces only these process timeouts and diff rules; your agent harness still supplies worker isolation, budgets, triggers, and pause controls.
+
 ## Version and governance
 
 This is version 0.1.3. The rules above are the stable control surface. Add examples, tighten language, or add node subtypes in later versions, but do not weaken the one rule, the four node types, the two return paths, or the gate ordering.

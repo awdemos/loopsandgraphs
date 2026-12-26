@@ -1,13 +1,13 @@
 {
   "name": "loopsandgraphs.dev",
-  "version": "1.0.0",
-  "description": "A control framework for AI coding agents. It uses deterministic checks inside a planned graph to reduce per-step approval. A supporting runtime is required for unattended execution.",
+  "version": "0.2.0",
+  "description": "Loops and Graphs agent skill and deterministic check/scope gate CLI. Instructions plus a check runner, not an agent runtime.",
   "main": "index.js",
   "directories": {
     "doc": "docs"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "python3 -m unittest discover -s tests -v",
     "deploy": "cp index.html public/index.html && cp og-image.png public/og-image.png && npx wrangler deploy"
   },
   "repository": {
@@ -16,7 +16,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "MIT",
+  "license": "LicenseRef-MITNCOAI-1.0",
   "type": "commonjs",
   "bugs": {
     "url": "https://github.com/awdemos/loopsandgraphs/issues"
