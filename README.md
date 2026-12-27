@@ -1,5 +1,12 @@
 # Loops and Graphs
 
+<!-- product-intro-video -->
+<a href="https://github.com/awdemos/loopsandgraphs/releases/download/intro-video/awdemos-loopsandgraphs-intro.mp4?v=3"><img src="https://github.com/awdemos/loopsandgraphs/releases/download/intro-video/awdemos-loopsandgraphs-preview.gif?v=3" alt="Loops and Graphs intro video preview (click for full video with sound)" width="100%"></a>
+
+<p align="center"><a href="https://github.com/awdemos/loopsandgraphs/releases/download/intro-video/awdemos-loopsandgraphs-intro.mp4?v=3">Watch or download the intro video with sound (MP4)</a> | <a href="https://github.com/awdemos/loopsandgraphs/releases/download/intro-video/awdemos-loopsandgraphs-poster.jpg?v=3">Poster image</a></p>
+<!-- /product-intro-video -->
+
+
 A control skill and deterministic check runner for AI coding agents.
 
 Loops and Graphs gives your coding agent a written method for breaking non-trivial work into dependency-aware units, checking each unit with commands that can fail, and gating merges on evidence instead of model confidence. This repository also ships a small, dependency-free Python CLI (`tools/lg.py`) and an installer so that cloning the repository gives you something you can actually run and install.
