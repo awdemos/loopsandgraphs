@@ -1,5 +1,7 @@
 # Loops and Graphs
 
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/awdemos)
+
 A control skill and deterministic check runner for AI coding agents.
 
 Loops and Graphs gives your coding agent a written method for breaking non-trivial work into dependency-aware units, checking each unit with commands that can fail, and gating merges on evidence instead of model confidence. This repository also ships a small, dependency-free Python CLI (`tools/lg.py`) and an installer so that cloning the repository gives you something you can actually run and install.
